@@ -3,3 +3,5 @@
   X-Content-Type-Options: nosniff
 /media/*
   Cache-Control: public, max-age=86400
+/film/*
+  Cache-Control: public, max-age=86400
