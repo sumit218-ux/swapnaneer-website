@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060d13">
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'still':'js')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=IBM+Plex+Mono&family=Philosopher:wght@700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <div id="ruler" aria-hidden="true"></div>
 <div id="load" role="status"><svg id="lamp" viewBox="0 0 112 150" aria-hidden="true"></svg><p>Swapnaneer</p><b id="pct">0%</b></div>
@@ -80,7 +80,7 @@ if(still)open();else setTimeout(open,7000);
 {const FN=241,PINS={"l":[["Tower 1",0.2919,0.1388],["Tower 2",0.5,0.1308],["Tower 3",0.7081,0.1388],["Tower 4",0.7648,0.4745],["Tower 5",0.7419,0.8257],["Tower 6",0.2581,0.8257],["Tower 7",0.2352,0.4745],["Water court",0.5,0.4858],["Play",0.5993,0.5478],["Gate",0.5,0.9313]],"p":[["1",0.2124,0.3428],["2",0.5,0.3392],["3",0.7876,0.3428],["4",0.8623,0.4898],["5",0.8274,0.6404],["6",0.1726,0.6404],["7",0.1377,0.4898],["Water court",0.5,0.4934],["Play",0.646,0.5223],["Gate",0.5,0.6987]]},BEATS={"p": [[0.0, 0.0, 0.084, 0.199], [0.255, 0.315, 0.397, 0.435], [0.454, 0.482, 0.518, 0.549], [0.571, 0.614, 0.71, 0.773], [0.819, 0.864, 0.929, 0.962], 0.971], "l": [[0.0, 0.0, 0.082, 0.176], [0.217, 0.282, 0.389, 0.46], [0.493, 0.53, 0.573, 0.604], [0.621, 0.656, 0.733, 0.787], [0.83, 0.873, 0.933, 0.964], 0.973]},film=$('film'),cv=$('cv'),cx=cv.getContext('2d',{alpha:false}),beats=all('.beat'),bar=$('bar').firstChild,pins=$('pins'),fine=matchMedia('(pointer:fine)').matches;
 let kind='',blobs=[],bits=new Map,busyN=0,cur=0,want=0,last='';
 /* frames arrive as files and are unpacked away from the main thread, a few ahead of where you are */
-const url=i=>`film/${kind}/${String(i).padStart(3,'0')}.webp`,AHEAD=fine?16:12;
+const url=i=>`film2/${kind}/${String(i).padStart(3,'0')}.webp`,AHEAD=fine?16:12;
 const pull=async(i,k=kind)=>{try{const b=await(await fetch(url(i))).blob();if(k===kind)blobs[i]=b}catch{if(k===kind)blobs[i]=null}};
 const unpack=i=>{if(bits.has(i)||!blobs[i])return;const k=kind;bits.set(i,0);busyN++;createImageBitmap(blobs[i]).then(b=>{busyN--;if(k!==kind||!bits.has(i))return b.close();bits.set(i,b);last='';wake()},()=>{busyN--;bits.delete(i)})};
 const windowed=()=>{const c=Math.round(cur*(FN-1)),dir=want>=cur?1:-1;for(const[i,b]of bits)if(Math.abs(i-c)>AHEAD+8&&b){b.close();bits.delete(i)}for(let d=0;d<=AHEAD&&busyN<4;d++){const i=c+d*dir,j=c-d*dir;if(i>=0&&i<FN)unpack(i);if(d<6&&j>=0&&j<FN&&busyN<4)unpack(j)}
