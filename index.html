@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060d13">
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'still':'js')</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=IBM+Plex+Mono&family=Philosopher:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <div id="ruler" aria-hidden="true"></div>
 <div id="load" role="status"><svg id="lamp" viewBox="0 0 112 150" aria-hidden="true"></svg><p>Swapnaneer</p><b id="pct">0%</b></div>
@@ -77,36 +77,58 @@ const open=()=>{if(opened)return;opened=true;lamps.forEach(r=>r.style.fill='#e8b
 const progress=k=>{if(opened)return;$('pct').textContent=Math.round(k*100)+'%';lamps.forEach((r,i)=>r.style.fill=i<k*32?'#e8b96f':'')};
 if(still)open();else setTimeout(open,7000);
 // one engine for everything that moves with the page. It measures once, then only moves layers the phone can slide without repainting
-{const FN=241,PINS={"l":[["Tower 1",0.2919,0.1388],["Tower 2",0.5,0.1308],["Tower 3",0.7081,0.1388],["Tower 4",0.7648,0.4745],["Tower 5",0.7419,0.8257],["Tower 6",0.2581,0.8257],["Tower 7",0.2352,0.4745],["Water court",0.5,0.4858],["Play",0.5993,0.5478],["Gate",0.5,0.9313]],"p":[["1",0.2124,0.3428],["2",0.5,0.3392],["3",0.7876,0.3428],["4",0.8623,0.4898],["5",0.8274,0.6404],["6",0.1726,0.6404],["7",0.1377,0.4898],["Water court",0.5,0.4934],["Play",0.646,0.5223],["Gate",0.5,0.6987]]},BEATS={"p": [[0.0, 0.0, 0.084, 0.199], [0.255, 0.315, 0.397, 0.435], [0.454, 0.482, 0.518, 0.549], [0.571, 0.614, 0.71, 0.773], [0.819, 0.864, 0.929, 0.962], 0.971], "l": [[0.0, 0.0, 0.082, 0.176], [0.217, 0.282, 0.389, 0.46], [0.493, 0.53, 0.573, 0.604], [0.621, 0.656, 0.733, 0.787], [0.83, 0.873, 0.933, 0.964], 0.973]},film=$('film'),cv=$('cv'),cx=cv.getContext('2d',{alpha:false}),beats=all('.beat'),bar=$('bar').firstChild,pins=$('pins'),fine=matchMedia('(pointer:fine)').matches;
-let kind='',blobs=[],bits=new Map,busyN=0,cur=0,want=0,last='';
-/* frames arrive as files and are unpacked away from the main thread, a few ahead of where you are */
-const url=i=>`film2/${kind}/${String(i).padStart(3,'0')}.webp`,AHEAD=fine?16:12;
-const pull=async(i,k=kind)=>{try{const b=await(await fetch(url(i))).blob();if(k===kind)blobs[i]=b}catch{if(k===kind)blobs[i]=null}};
-const unpack=i=>{if(bits.has(i)||!blobs[i])return;const k=kind;bits.set(i,0);busyN++;createImageBitmap(blobs[i]).then(b=>{busyN--;if(k!==kind||!bits.has(i))return b.close();bits.set(i,b);last='';wake()},()=>{busyN--;bits.delete(i)})};
-const windowed=()=>{const c=Math.round(cur*(FN-1)),dir=want>=cur?1:-1;for(const[i,b]of bits)if(Math.abs(i-c)>AHEAD+8&&b){b.close();bits.delete(i)}for(let d=0;d<=AHEAD&&busyN<4;d++){const i=c+d*dir,j=c-d*dir;if(i>=0&&i<FN)unpack(i);if(d<6&&j>=0&&j<FN&&busyN<4)unpack(j)}
-if(!blobs[c])for(let d=1;d<FN;d++){const i=blobs[c-d]?c-d:blobs[c+d]?c+d:-1;if(i>=0){unpack(i);break}}};
-const first=[];for(let i=0;i<FN;i+=8)first.push(i);
-const load=async()=>{const k=kind;let n=0;await Promise.all(first.map(async i=>{await pull(i,k);if(k===kind){progress(++n/first.length);wake()}}));if(k!==kind)return;windowed();setTimeout(open,120);
-const q=[];for(const s of[4,2,1])for(let i=0;i<FN;i+=s)if(blobs[i]===undefined&&!q.includes(i))q.push(i);const more=async()=>{while(q.length&&k===kind)await pull(q.shift(),k)};for(let j=0;j<5;j++)more();/* unpack the big pictures before they are scrolled to */for(const m of all('#light img,#win img,.arch img')){m.loading='eager';await m.decode().catch(()=>{})}};
-const drawFilm=()=>{const x=cur*(FN-1);let a=-1,b=-1;for(let i=Math.floor(x),d=0;d<FN&&(a<0||b<0);d++){if(a<0&&bits.get(i-d))a=i-d;if(b<0&&bits.get(i+1+d))b=i+1+d}if(a<0)a=b;if(a<0)return;
-const quick=Math.abs(want-cur)*(FN-1)>14,mix=b===a+1?quick?Math.round(x-a):Math.round((x-a)*16)/16:b>=0&&b-x<x-a?1:0,id=a+'|'+b+'|'+mix;if(id===last)return;last=id;const W=cv.width,H=cv.height,put=(m,o)=>{const s=Math.max(W/m.width,H/m.height),w=m.width*s,h=m.height*s;cx.globalAlpha=o;cx.drawImage(m,(W-w)/2,(H-h)/2,w,h)};if(mix<1)put(bits.get(a),1);if(mix>0)put(bits.get(b),mix)};
+{const FN=241,PINS={"l":[["Tower 1",0.2919,0.1388],["Tower 2",0.5,0.1308],["Tower 3",0.7081,0.1388],["Tower 4",0.7648,0.4745],["Tower 5",0.7419,0.8257],["Tower 6",0.2581,0.8257],["Tower 7",0.2352,0.4745],["Water court",0.5,0.4858],["Play",0.5993,0.5478],["Gate",0.5,0.9313]],"p":[["1",0.2124,0.3428],["2",0.5,0.3392],["3",0.7876,0.3428],["4",0.8623,0.4898],["5",0.8274,0.6404],["6",0.1726,0.6404],["7",0.1377,0.4898],["Water court",0.5,0.4934],["Play",0.646,0.5223],["Gate",0.5,0.6987]]},BEATS={"p": [[0.0, 0.0, 0.084, 0.199], [0.255, 0.315, 0.397, 0.435], [0.454, 0.482, 0.518, 0.549], [0.571, 0.614, 0.71, 0.773], [0.819, 0.864, 0.929, 0.962], 0.971], "l": [[0.0, 0.0, 0.082, 0.176], [0.217, 0.282, 0.389, 0.46], [0.493, 0.53, 0.573, 0.604], [0.621, 0.656, 0.733, 0.787], [0.83, 0.873, 0.933, 0.964], 0.973]},film=$('film'),cv=$('cv'),beats=all('.beat'),bar=$('bar').firstChild,pins=$('pins'),fine=matchMedia('(pointer:fine)').matches;
+let kind='',cur=0,want=0,sent=-1,cw=0,ch=0,film_;
+const bigPics=async()=>{for(const m of all('#light img,#win img,.arch img')){m.loading='eager';await m.decode().catch(()=>{})}};
+const heard=m=>{if(m.p<=1){progress(m.p);if(m.p===1){setTimeout(open,120);bigPics()}}};
+/* the night flight. Runs in its own background thread, so a busy page cannot hold it up; older phones run it in the page */
+function filmCore(cv,say){
+const FN=241,cx=cv.getContext('2d',{alpha:false}),S=self,raf=S.requestAnimationFrame?f=>S.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16);
+let kind='',blobs=[],bits=new Map,low=new Map,busy=0,cur=0,want=0,v=0,ms=14,ahead=12,k=10,last='',on=0,prev=0,lowQ=[],lowBusy=0,done=false;
+const wake=()=>{on||=raf(tick)};
+/* one file holds every frame, spread-out frames first, so the flight is usable early and then fills in */
+const load=async(url,me)=>{for(let go=0;go<4&&me===kind;go++)try{const r=await fetch(url);if(!r.ok)throw 0;const rd=r.body.getReader();let head=[],n=0,buf=null,idx,at=0,pos=0,j=0;
+const put=u=>{buf.set(u,at);at+=u.length;while(j<idx.length&&pos+idx[j][1]<=at){const[i,l]=idx[j++];blobs[i]||=new Blob([buf.subarray(pos,pos+l)],{type:'image/webp'});pos+=l;if(j<=31)say({p:j/31});wake()}};
+for(;;){const{done:end,value:u}=await rd.read();if(me!==kind)return rd.cancel();if(end)break;if(buf){put(u);continue}head.push(u);n+=u.length;if(n<4)continue;const a=new Uint8Array(n);let o=0;for(const h of head){a.set(h,o);o+=h.length}const L=new DataView(a.buffer).getUint32(0,true);if(n<4+L)continue;idx=JSON.parse(new TextDecoder().decode(a.subarray(4,4+L)));buf=new Uint8Array(idx.reduce((s,f)=>s+f[1],0));head=[];put(a.subarray(4+L))}
+if(j<idx.length)throw 0;buf=null;done=true;for(let i=0;i<FN;i+=4)lowQ.push(i);wake();return}catch{await new Promise(r=>setTimeout(r,800*(go+1)))}
+if(me===kind)say({p:1})};
+const full=i=>{if(i<0||i>=FN||bits.has(i)||!blobs[i]||busy>=3)return;const me=kind,t=performance.now();bits.set(i,0);busy++;createImageBitmap(blobs[i]).then(b=>{busy--;ms+=(Math.min(80,performance.now()-t)-ms)*.15;if(me!==kind||!bits.has(i))b.close();else{bits.set(i,b);last=''}wake()},()=>{busy--;bits.delete(i)})};
+/* small copies of every fourth frame stay ready for very fast flicks */
+const small=()=>{if(lowBusy||busy||!lowQ.length||Math.abs(v)>4)return;const i=lowQ.shift(),me=kind;lowBusy=1;const p=kind==='p';createImageBitmap(blobs[i],{resizeWidth:p?360:640,resizeHeight:p?640:360,resizeQuality:'medium'}).then(b=>{lowBusy=0;me===kind?low.set(i,b):b.close();wake()},()=>{lowBusy=0;lowQ=[]})};
+const plan=()=>{const c=Math.round(cur),dir=want>=cur?1:-1,sp=Math.abs(v),step=Math.max(1,Math.min(8,Math.ceil(sp*ms/2600))),lead=Math.min(ahead,Math.round(sp*ms/1000));
+for(const[i,b]of bits)if(b&&Math.abs(i-c)>ahead+8){b.close();bits.delete(i)}
+if(step===1){full(c);full(c+dir)}else full(Math.round(want));
+for(let d=0;d<=ahead&&busy<3;d+=step){const i=c+dir*(lead+d);full(step>1?Math.round(i/step)*step:i);if(sp<20&&d<6)full(c-dir*d)}
+if(!blobs[c]&&busy<3)for(let d=1;d<FN;d++){const i=blobs[c-d]?c-d:blobs[c+d]?c+d:-1;if(i>=0){full(i);break}}
+small()};
+const put=(m,o)=>{const W=cv.width,H=cv.height,s=Math.max(W/m.width,H/m.height),w=m.width*s,h=m.height*s;cx.globalAlpha=o;cx.drawImage(m,(W-w)/2,(H-h)/2,w,h)};
+const draw=()=>{let n=-1,l=-1;const f=Math.floor(cur),a=bits.get(f),b=bits.get(f+1),mix=Math.round((cur-f)*16)/16;
+if(a&&(b||!mix)&&Math.abs(v)<70){const id=f+'|'+mix;if(id===last)return;last=id;put(a,1);if(mix)put(b,mix);S._log?.push([performance.now(),cur,f+mix]);return}
+for(const[i,m]of bits)if(m&&(n<0||Math.abs(i-cur)<Math.abs(n-cur)))n=i;const q=Math.round(cur/4)*4;if(low.get(q)&&(n<0||Math.abs(n-cur)>Math.abs(q-cur)+1))l=q;
+if(n<0&&l<0)return;const id=l>=0?'s'+l:n+'|0';if(id===last)return;last=id;put(l>=0?low.get(l):bits.get(n),1);S._log?.push([performance.now(),cur,l>=0?l:n])};
+const tick=t=>{on=0;const dt=Math.min(.05,prev?Math.max(.001,(t-prev)/1000):1/60),old=cur;cur+=(want-cur)*(1-Math.exp(-dt*k));if(Math.abs(want-cur)<.04)cur=want;v+=((cur-old)/dt-v)*.35;if(cur===want&&Math.abs(v)<1)v=0;plan();draw();if(cur!==want||v){prev=t;wake()}else prev=0};
+return m=>{if(m.w&&(cv.width!==m.w||cv.height!==m.h)){cv.width=m.w;cv.height=m.h;last='';draw()}
+if(m.kind&&m.kind!==kind){kind=m.kind;ahead=m.ahead;k=m.k;blobs=[];for(const M of[bits,low]){for(const b of M.values())b&&b.close();M.clear()}lowQ=[];done=false;last='';load(m.url,kind)}
+if('want'in m)want=m.want;wake()}}
+
+try{if(!cv.transferControlToOffscreen||!window.Worker)throw 0;const w=new Worker(URL.createObjectURL(new Blob([filmCore+';onmessage=e=>{if(e.data.cv){self.go=filmCore(e.data.cv,m=>postMessage(m))}else go(e.data)}'],{type:'text/javascript'}))),o=cv.transferControlToOffscreen();w.onmessage=e=>heard(e.data);w.postMessage({cv:o},[o]);film_=m=>w.postMessage(m)}catch{film_=filmCore(cv,heard)}
 const drawText=()=>{const A=BEATS[kind];beats.forEach((e,i)=>{const[p,q,r,s]=A[i],up=i?cl((cur-p)/(q-p)):1,dn=cl((s-cur)/(s-r)),o=Math.min(up,dn),y=((1-up)-(1-dn))*46,v=o>.002;if(e._v!==v){e._v=v;e.style.visibility=v?'visible':'hidden'}if(v){e.style.opacity=o.toFixed(3);e.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`}const c=!i&&o>.6?'auto':'none';if(e._c!==c)e.style.pointerEvents=e._c=c});bar.style.transform=`scaleX(${cur.toFixed(4)})`;const on=cur>A[5];if(pins._on!==on)pins.classList.toggle('on',pins._on=on)};
 const zoom=$('zoom'),win=$('win'),wimg=win.firstElementChild,call=$('call'),light=$('light'),lens=$('lens'),limg=lens.firstElementChild;
 const drift=[...all('[data-k]').map(e=>({e,x:0})),...all('[data-kx]').map(e=>({e,x:1}))];
-let vh=innerHeight,G0={},zc=0,lx=.34,ly=.46,tx=lx,ty=ly,free=!still,lt=0,raf=0,prev=0,sy=scrollY,ty0=null,wheelAt=0;
+let drawn=-1,vh=innerHeight,G0={},zc=0,lx=.34,ly=.46,tx=lx,ty=ly,free=!still,lt=0,raf=0,prev=0,sy=scrollY,ty0=null,wheelAt=0;
 const abs=e=>{const r=e.getBoundingClientRect();return{t:r.top+scrollY,h:r.height,w:r.width,l:r.left}};
-const measure=()=>{vh=$('ruler').offsetHeight;const f=abs(film);G0={f,z:abs(zoom),l:abs(light),q:abs($('enquire')),b:[$('stage').parentNode,document.querySelector('.cad')].map(abs)};drift.forEach(d=>{const p=abs(d.e.parentNode);d.t=p.t;d.h=p.h;d.w=p.w;d.l=p.l+(d.x?reel.scrollLeft:0)});
-if(!still){const b=cv.getBoundingClientRect(),k=b.width/b.height<.8?'p':'l',[iw,ih]=k==='p'?[720,1280]:[1280,720],s=Math.max(b.width/iw,b.height/ih),d=Math.min(devicePixelRatio||1,Math.max(1,1/s)),W=Math.round(b.width*d),H=Math.round(b.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;last=''}
-if(k!==kind){kind=k;blobs=[];for(const m of bits.values())m&&m.close();bits=new Map;pins.innerHTML=PINS[k].map(([n],i)=>`<span style="--i:${i}">${n}</span>`).join('');load()}
+const measure=()=>{vh=$('ruler').offsetHeight;const f=abs(film);G0={D:lens.offsetWidth/2,f,z:abs(zoom),l:abs(light),q:abs($('enquire')),b:[$('stage').parentNode,document.querySelector('.cad')].map(abs)};drift.forEach(d=>{const p=abs(d.e.parentNode);d.t=p.t;d.h=p.h;d.w=p.w;d.l=p.l+(d.x?reel.scrollLeft:0)});
+if(!still){const b=cv.getBoundingClientRect(),k=b.width/b.height<.8?'p':'l',[iw,ih]=k==='p'?[720,1280]:[1280,720],s=Math.max(b.width/iw,b.height/ih),d=Math.min(devicePixelRatio||1,Math.max(1,1/s)),W=Math.round(b.width*d),H=Math.round(b.height*d);if(cw!==W||ch!==H)film_({w:cw=W,h:ch=H});
+if(k!==kind){kind=k;drawn=-1;pins.innerHTML=PINS[k].map(([n],i)=>`<span style="--i:${i}">${n}</span>`).join('');film_({kind:k,url:new URL(`film3/${k}.bin`,location.href).href,ahead:fine?16:12,k:fine?14:10})}
 all('span',pins).forEach((e,i)=>{const P=PINS[k][i];e.style.left=b.width/2+(P[1]-.5)*iw*s+'px';e.style.top=b.height/2+(P[2]-.5)*ih*s+'px'})}wake()};
 const flag=(e,n,v)=>{if(e['_'+n]!==v)e.classList.toggle(n,e['_'+n]=v)};
 const tick=now=>{raf=0;const dt=Math.min(.05,prev?(now-prev)/1000:1/60);prev=now;let again=false;const ease=(a,b,k,e)=>{const v=a+(b-a)*(1-Math.exp(-dt*k));return Math.abs(b-v)<e?b:(again=true,v)};
 if(ty0!==null){sy=ease(sy,ty0,9,.4);scrollTo(0,sy);if(sy===ty0)ty0=null}else sy=scrollY;const y=sy,g=G0;
 flag(nav,'solid',still||g.f.t+g.f.h-y<vh*.93);flag(call,'on',g.f.t+g.f.h-y<vh*.3&&g.q.t-y>vh*.7&&!g.b.some(r=>r.t-y<vh*.9&&r.t+r.h-y>vh*.5));
-if(!still){if(y<g.f.t+g.f.h+vh){want=Math.round(cl((y-g.f.t)/(g.f.h-vh))*(FN-1))/(FN-1);/* always come to rest on one sharp frame */cur=ease(cur,want,fine?14:10,.0002);windowed();drawFilm();drawText()}
+if(!still){if(y<g.f.t+g.f.h+vh){want=Math.round(cl((y-g.f.t)/(g.f.h-vh))*(FN-1))/(FN-1);/* always come to rest on one sharp frame */cur=ease(cur,want,fine?14:10,.0002);if(want!==sent)film_({want:(sent=want)*(FN-1)});if(cur!==drawn)drawText(drawn=cur)}
 if(y+vh>g.z.t&&y<g.z.t+g.z.h){let p=cl((y-g.z.t+vh*.25)/(g.z.h-vh)*1.05);p=p*p*(3-2*p);zc=ease(zc,p,12,.0004);const a=.56+.44*zc,b=.48+.52*zc,k=1.25-.25*zc;win.style.transform=`scale(${a.toFixed(4)},${b.toFixed(4)})`;wimg.style.transform=`scale(${(k/a).toFixed(4)},${(k/b).toFixed(4)})`}
 for(const d of drift){const t=d.x?d.t:d.t;if(y+vh<t||y>t+d.h)continue;const v=d.x?cl((innerWidth-d.l+reel.scrollLeft)/(innerWidth+d.w)):cl((y+vh-t)/(vh+d.h));d.v=d.v===undefined?v:ease(d.v,v,12,.0005);d.e.style.transform=d.x?`translate3d(${(-12*d.v).toFixed(2)}%,0,0)`:`translate3d(0,${(-10*d.v).toFixed(2)}%,0)`}}
-if(y+vh>g.l.t&&y<g.l.t+g.l.h){if(free){lt+=dt;tx=.5+.3*Math.sin(lt*.7+4);ty=.46+.14*Math.sin(lt*1.1);again=true}lx=still?tx:ease(lx,tx,free?3:14,.0004);ly=still?ty:ease(ly,ty,free?3:14,.0004);const D=lens.offsetWidth/2,X=lx*g.l.w-D,Y=ly*g.l.h-D;lens.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0)`;limg.style.transform=`translate3d(${(-X).toFixed(1)}px,${(-Y).toFixed(1)}px,0)`}
+if(y+vh>g.l.t&&y<g.l.t+g.l.h){if(free){lt+=dt;tx=.5+.3*Math.sin(lt*.7+4);ty=.46+.14*Math.sin(lt*1.1);again=true}lx=still?tx:ease(lx,tx,free?3:14,.0004);ly=still?ty:ease(ly,ty,free?3:14,.0004);const D=g.D,X=lx*g.l.w-D,Y=ly*g.l.h-D;lens.style.transform=`translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,0)`;limg.style.transform=`translate3d(${(-X).toFixed(1)}px,${(-Y).toFixed(1)}px,0)`}
 if(again)wake();else prev=0};
 const wake=()=>{raf||=requestAnimationFrame(tick)};
 addEventListener('scroll',wake,{passive:true});if(!still)reel.addEventListener('scroll',wake,{passive:true});
@@ -122,6 +144,7 @@ const dw=$('dw'),sheet=$('sheet'),xy=$('xy'),off=new Set;let DATA,name='plan3',v
 const setVB=()=>{dw.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '))};
 const fly=b=>{cancelAnimationFrame(vr);if(still){vb=[...b];return setVB()}const a=[...vb],t0=performance.now(),f=t=>{const k=cl((t-t0)/900),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;vb=a.map((v,i)=>v+(b[i]-v)*e);setVB();if(k<1)vr=requestAnimationFrame(f)};vr=requestAnimationFrame(f)};
 const fit=([x,y,w,h],m)=>{const W=sheet.clientWidth,H=sheet.clientHeight;x-=w*m;y-=h*m;w*=1+2*m;h*=1+2*m;const s=Math.max(w/W,h/(H*(m>.05?.88:1)));return[x+w/2-W*s/2,y+h/2-H*s*(m>.05?.44:.5),W*s,H*s]};
+const ink=()=>{sheet.classList.remove('draw','wait');if(still)return;requestAnimationFrame(()=>{sheet.classList.add('draw');setTimeout(()=>sheet.classList.remove('draw'),3000)})};
 const show=(n,pen=true)=>{name=n;const{e,r}=DATA[n],G={};let X=[1e9,-1e9],Y=[1e9,-1e9],i=0;const small=sheet.clientWidth<700;
 for(const q of e){const l=q[0];let o='';if(q[1]==='p'){for(const[a,b]of q[2]){X=[Math.min(X[0],a),Math.max(X[1],a)];Y=[Math.min(Y[0],b),Math.max(Y[1],b)]}o=`<path pathLength="1" style="--t:${(i++*.004).toFixed(3)}s" d="M${q[2].map(p=>p.join(' ')).join('L')}${q[3]?'Z':''}"/>`}
 if(q[1]==='a'){const[,,[x,y],R,a,b]=q,P=d=>[(x+R*Math.cos(d*Math.PI/180)).toFixed(0),(y+R*Math.sin(d*Math.PI/180)).toFixed(0)];o=b-a>=360?`<circle pathLength="1" style="--t:${(i++*.004).toFixed(3)}s" cx="${x}" cy="${y}" r="${R}"/>`:`<path pathLength="1" style="--t:${(i++*.004).toFixed(3)}s" d="M${P(a)}A${R} ${R} 0 0 1 ${P(b)}"/>`}
@@ -129,7 +152,7 @@ if(q[1]==='t'){const[,,[x,y],s,h,al,rot]=q;o=`<text x="${x}" y="${y}" font-size=
 if(q[1]==='h')o=`<path style="stroke:none;fill:${LC.HATCH}" fill-rule="evenodd" d="${q[2].map(R=>'M'+R.map(p=>p.join(' ')).join('L')+'Z').join('')}"/>`;(G[l]||=[]).push(o)}
 dw.innerHTML=Object.keys(LC).filter(l=>G[l]).map(l=>`<g class="${l}${off.has(l)?' hide':''}" stroke="${LC[l]}"${l==='CENTRE'?' stroke-opacity=".55"':''}>${G[l].join('').replace(/<text /g,`<text stroke="none" fill="${LC[l]}" `)}</g>`).join('');
 full=fit([X[0],Y[0],X[1]-X[0],Y[1]-Y[0]],.01);home=small?fit(n==='section'?[-1300,-4200,13100,5300]:[-2300,-2200,15300,13800],0):full;vb=[...home];setVB();
-sheet.classList.remove('draw');if(pen&&!still){void dw.getBoundingClientRect();sheet.classList.add('draw');setTimeout(()=>sheet.classList.remove('draw'),3000)}
+if(pen)ink();
 $('rooms').innerHTML='<button class="chip" type="button" data-r="-1" aria-pressed="true">Whole sheet</button>'+r.map((q,i)=>`<button class="chip" type="button" data-r="${i}" aria-pressed="false">${q[0]}</button>`).join('');
 all('.chip',$('rooms')).forEach(b=>b.onclick=()=>{all('.chip',$('rooms')).forEach(c=>c.setAttribute('aria-pressed',c===b));const q=r[b.dataset.r];fly(q?fit(q.slice(1).map(v=>v*1000),.09):full)})};
 $('layers').innerHTML=SETS.map(([n],i)=>`<button class="chip" type="button" data-l="${i}" aria-pressed="true">${n}</button>`).join('');
@@ -137,7 +160,8 @@ all('.chip',$('layers')).forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria
 all('[data-s]').forEach(b=>b.onclick=()=>{all('[data-s]').forEach(c=>c.setAttribute('aria-selected',c===b));if(DATA)show(b.dataset.s)});
 const zoomBy=k=>{const w=cl(vb[2]*k,full[2]*.08,full[2]*1.3),h=w*vb[3]/vb[2];fly([vb[0]+(vb[2]-w)/2,vb[1]+(vb[3]-h)/2,w,h])};$('cin').onclick=()=>zoomBy(.62);$('cout').onclick=()=>zoomBy(1.6);$('call0').onclick=()=>fly(full);
 let pd=null;dw.onpointerdown=e=>{pd=[e.clientX,e.clientY];dw.setPointerCapture(e.pointerId);cancelAnimationFrame(vr);sheet.classList.add('pan')};dw.onpointermove=e=>{const s=vb[2]/sheet.clientWidth,b=sheet.getBoundingClientRect();xy.textContent=`X ${Math.round(vb[0]+(e.clientX-b.left)*s)}  Y ${Math.round(vb[1]+(e.clientY-b.top)*s)}`;if(!pd)return;vb[0]-=(e.clientX-pd[0])*s;vb[1]-=(e.clientY-pd[1])*s;pd=[e.clientX,e.clientY];setVB()};dw.onpointerup=dw.onpointercancel=()=>{pd=null;sheet.classList.remove('pan')};
-const near=new IntersectionObserver(async e=>{if(!e[0].isIntersecting)return;near.disconnect();try{DATA=await(await fetch('drawings/drawings.json')).json();const v=new IntersectionObserver(q=>{if(q[0].isIntersecting){v.disconnect();show(name)}},{threshold:.25});v.observe(sheet)}catch{sheet.insertAdjacentHTML('beforeend','<p style="padding:24px">The drawing could not load. Use the DXF files below.</p>')}},{rootMargin:'600px'});near.observe(sheet);
+/* prepare the drawing while the page is still opening, so scrolling to it costs nothing. The pen starts when it is in view */
+(async()=>{try{DATA=await(await fetch('drawings/drawings.json')).json();if(!still)sheet.classList.add('wait');show(name,false);const v=new IntersectionObserver(q=>{if(q[0].isIntersecting){v.disconnect();ink()}},{threshold:.25});v.observe(sheet)}catch{sheet.insertAdjacentHTML('beforeend','<p style="padding:24px">The drawing could not load. Use the DXF files below.</p>')}})();
 let sw=sheet.clientWidth;new ResizeObserver(()=>{if(DATA&&dw.firstChild&&Math.abs(sheet.clientWidth-sw)>40){sw=sheet.clientWidth;show(name,false)}}).observe(sheet)}
 
 // enquiry

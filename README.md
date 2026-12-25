@@ -4,7 +4,7 @@ Concept website for the Swapnaneer apartments in Bally, Howrah, made for the bui
 
 - `index.html` and `style.css`: the page. The project details are in `const SITE={...}` near the bottom.
 - `scene.js`: the 3D model
-- `film2/`: frames of the night flight that plays as you scroll (`l` wide screens, `p` phones)
+- `film3/`: the night flight that plays as you scroll, 241 frames packed in one file (`l.bin` wide screens, `p.bin` phones)
 - `drawings/`: flat drawings, as DXF for AutoCAD and as `drawings.json` for the page
 - `media/`: images and the two walkthrough videos, rendered in Blender
 - `_headers`: asks search engines not to list the site
