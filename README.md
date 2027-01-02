@@ -2,13 +2,16 @@
 
 Concept website for the Swapnaneer apartments in Bally, Howrah, made for the builder's review. It is not the official project page. Plain HTML, no build step.
 
-- `index.html` and `style.css`: the page. The project details are in `const SITE={...}` near the bottom.
+- `index.html` and `style.css`: the page
+- `app.js`: everything that moves. The project details are in `const SITE={...}` near the top.
 - `fonts/`: Philosopher for headings, Figtree for text, IBM Plex Mono inside the drawings (all open licence)
-- `scene.js`: the 3D model
+- `scene.js`: the 3D model, drawn with `three.min.js` (three.js 0.149.0, MIT licence, kept here so no outside site can change it)
 - `film3/`: the night flight that plays as you scroll, 241 frames packed in one file (`l.bin` wide screens, `p.bin` phones)
 - `drawings/`: flat drawings, as DXF for AutoCAD and as `drawings.json` for the page
 - `media/`: images and the two walkthrough videos, rendered in Blender
-- `_headers`: asks search engines not to list the site
+- `_headers`: asks search engines not to list the site, and tells browsers to refuse code from anywhere else
+- `_redirects`: keeps this file and the tests off the public site
+- `tests/`: run `node --test` before publishing
 
 On Cloudflare Pages, leave the build command empty and set the output directory to `/`.
 

@@ -1,6 +1,9 @@
 /*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://*.sumit218.workers.dev
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Referrer-Policy: strict-origin-when-cross-origin
 /media/*
   Cache-Control: public, max-age=86400
 /film3/*
